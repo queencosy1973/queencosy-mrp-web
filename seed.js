@@ -1,6 +1,174 @@
-// Auto-synced from QC_STOCK_MOVEMENT_DATA_V4 on 2026-11-25
+// Auto-synced from QC_STOCK_MOVEMENT_DATA_V4 on 2026-12-02
 window.INITIAL_INVENTORY_DATA = {
   "inbound": [
+    {
+      "id": "IN-0663",
+      "date": "2026-12-01",
+      "note": "",
+      "type": "IN",
+      "quantity": 50,
+      "supplier": "กุลนาถ",
+      "productId": "PROD-068",
+      "unitPrice": 300,
+      "totalValue": 15000,
+      "productName": "บับเบิ้ล ( Bubble) กุลนาถ"
+    },
+    {
+      "id": "IN-0661",
+      "date": "2026-12-01",
+      "note": "",
+      "type": "IN",
+      "quantity": 3000,
+      "supplier": "MJ",
+      "productId": "PROD-003",
+      "unitPrice": 7,
+      "totalValue": 21000,
+      "productName": "ไม้สะเดา 100-140 M"
+    },
+    {
+      "id": "IN-0660",
+      "date": "2026-12-01",
+      "note": "",
+      "type": "IN",
+      "quantity": 1000,
+      "supplier": "MJ",
+      "productId": "PROD-002",
+      "unitPrice": 12.5,
+      "totalValue": 12500,
+      "productName": "ไม้ระแนงยาว 150-200 M"
+    },
+    {
+      "id": "IN-0659",
+      "date": "2026-12-01",
+      "note": "1 ลัง",
+      "type": "IN",
+      "quantity": 5000,
+      "supplier": "MJ",
+      "productId": "PROD-051",
+      "unitPrice": 0.366,
+      "totalValue": 1830,
+      "productName": "สกรู 2.5\""
+    },
+    {
+      "id": "IN-0658",
+      "date": "2026-12-01",
+      "note": "6 ถุง",
+      "type": "IN",
+      "quantity": 6000,
+      "supplier": "MJ",
+      "productId": "PROD-048",
+      "unitPrice": 0.304,
+      "totalValue": 1824,
+      "productName": "กระดุมเบอร์ 36"
+    },
+    {
+      "id": "IN-0657",
+      "date": "2026-12-01",
+      "note": "3 ลัง",
+      "type": "IN",
+      "quantity": 720,
+      "supplier": "MJ",
+      "productId": "PROD-031",
+      "unitPrice": 9.5,
+      "totalValue": 6840,
+      "productName": "แก้วพลาสติก"
+    },
+    {
+      "id": "IN-0656",
+      "date": "2026-12-01",
+      "note": "10 ลัง",
+      "type": "IN",
+      "quantity": 100,
+      "supplier": "MJ",
+      "productId": "PROD-126",
+      "unitPrice": 149,
+      "totalValue": 14900,
+      "productName": "แม็ก 438K"
+    },
+    {
+      "id": "IN-0655",
+      "date": "2026-12-01",
+      "note": "12 ลัง",
+      "type": "IN",
+      "quantity": 144,
+      "supplier": "MJ",
+      "productId": "PROD-042",
+      "unitPrice": 68.33,
+      "totalValue": 9839.52,
+      "productName": "แม็ก F40 (MJ)"
+    },
+    {
+      "id": "IN-0654",
+      "date": "2026-12-01",
+      "note": "9 ลัง",
+      "type": "IN",
+      "quantity": 270,
+      "supplier": "MJ",
+      "productId": "PROD-044",
+      "unitPrice": 26.66,
+      "totalValue": 7198.2,
+      "productName": "แม็ก 1008J"
+    },
+    {
+      "id": "IN-0653",
+      "date": "2026-12-01",
+      "note": "20 ลัง",
+      "type": "IN",
+      "quantity": 300,
+      "supplier": "MJ",
+      "productId": "PROD-039",
+      "unitPrice": 90,
+      "totalValue": 27000,
+      "productName": "เกียร์ปรับสายรุ้ง"
+    },
+    {
+      "id": "IN-0652",
+      "date": "2026-12-01",
+      "note": "25 ลัง",
+      "type": "IN",
+      "quantity": 1800,
+      "supplier": "วีไนน์",
+      "productId": "PROD-030",
+      "unitPrice": 13,
+      "totalValue": 23400,
+      "productName": "เทปใส"
+    },
+    {
+      "id": "IN-0651",
+      "date": "2026-12-01",
+      "note": "43 มัด",
+      "type": "IN",
+      "quantity": 300,
+      "supplier": "กุลนาถ",
+      "productId": "PROD-029",
+      "unitPrice": 18,
+      "totalValue": 5400,
+      "productName": "กระดาษลูกฟูก แผ่น"
+    },
+    {
+      "id": "IN-0650",
+      "date": "2026-12-01",
+      "note": "48 ม้วน",
+      "type": "IN",
+      "quantity": 1200,
+      "supplier": "กุลนาถ",
+      "productId": "PROD-028",
+      "unitPrice": 17,
+      "totalValue": 20400,
+      "productName": "กระดาษลูกฟูก ม้วน"
+    },
+    {
+      "id": "IN-0649",
+      "date": "2026-12-01",
+      "note": "80 กก.",
+      "type": "IN",
+      "quantity": 80,
+      "supplier": "เอ.เอส.พี",
+      "productId": "PROD-050",
+      "unitPrice": 75,
+      "totalValue": 6000,
+      "productName": "สกรู 2\""
+    },
     {
       "id": "IN-0643",
       "date": "2026-11-30",
@@ -1560,6 +1728,18 @@ window.INITIAL_INVENTORY_DATA = {
       "unitPrice": 341,
       "totalValue": 57970,
       "productName": "ฟองน้ำ 2\" เนื้อนั่ง PM7"
+    },
+    {
+      "id": "IN-0662",
+      "date": "2026-11-10",
+      "note": "",
+      "type": "IN",
+      "quantity": 200,
+      "supplier": "DF",
+      "productId": "PROD-023",
+      "unitPrice": 189,
+      "totalValue": 37800,
+      "productName": "ฟองน้ำ 2\" เนื้อพิง (DF)"
     },
     {
       "id": "IN-0521",
@@ -6832,6 +7012,176 @@ window.INITIAL_INVENTORY_DATA = {
   ],
   "outbound": [
     {
+      "id": "OUT-0977",
+      "date": "2026-12-01",
+      "type": "OUT",
+      "unit": "กก.",
+      "quantity": 21,
+      "productId": "PROD-029",
+      "dailyUsage": "3 มัด",
+      "productName": "กระดาษลูกฟูก แผ่น"
+    },
+    {
+      "id": "OUT-0976",
+      "date": "2026-12-01",
+      "type": "OUT",
+      "unit": "กก.",
+      "quantity": 175,
+      "productId": "PROD-028",
+      "dailyUsage": "7 ม้วน",
+      "productName": "กระดาษลูกฟูก ม้วน"
+    },
+    {
+      "id": "OUT-0975",
+      "date": "2026-12-01",
+      "type": "OUT",
+      "unit": "ม้วน",
+      "quantity": 7,
+      "productId": "PROD-068",
+      "dailyUsage": "",
+      "productName": "บับเบิ้ล ( Bubble) กุลนาถ"
+    },
+    {
+      "id": "OUT-0974",
+      "date": "2026-12-01",
+      "type": "OUT",
+      "unit": "อัน",
+      "quantity": 12,
+      "productId": "PROD-040",
+      "dailyUsage": " 1 ลัง",
+      "productName": "ด้ายเอ็นใส No.25"
+    },
+    {
+      "id": "OUT-0973",
+      "date": "2026-12-01",
+      "type": "OUT",
+      "unit": "ม้วน",
+      "quantity": 144,
+      "productId": "PROD-030",
+      "dailyUsage": "2 ลัง",
+      "productName": "เทปใส"
+    },
+    {
+      "id": "OUT-0972",
+      "date": "2026-12-01",
+      "type": "OUT",
+      "unit": "ม้วน",
+      "quantity": 13,
+      "productId": "PROD-116",
+      "dailyUsage": "",
+      "productName": "ซีลยืด (ไทยสตาร์)"
+    },
+    {
+      "id": "OUT-0971",
+      "date": "2026-12-01",
+      "type": "OUT",
+      "unit": "ตัว",
+      "quantity": 500,
+      "productId": "PROD-033",
+      "dailyUsage": "2 ถุง",
+      "productName": "ขาพลาสติก 2\""
+    },
+    {
+      "id": "OUT-0970",
+      "date": "2026-12-01",
+      "type": "OUT",
+      "unit": "ตัว",
+      "quantity": 1000,
+      "productId": "PROD-034",
+      "dailyUsage": "2 ถุง",
+      "productName": "ขาพลาสติก 1\""
+    },
+    {
+      "id": "OUT-0969",
+      "date": "2026-12-01",
+      "type": "OUT",
+      "unit": "กล่อง",
+      "quantity": 10,
+      "productId": "PROD-126",
+      "dailyUsage": "",
+      "productName": "แม็ก 438K"
+    },
+    {
+      "id": "OUT-0968",
+      "date": "2026-12-01",
+      "type": "OUT",
+      "unit": "กล่อง",
+      "quantity": 60,
+      "productId": "PROD-044",
+      "dailyUsage": "2 ลัง",
+      "productName": "แม็ก 1008J"
+    },
+    {
+      "id": "OUT-0967",
+      "date": "2026-12-01",
+      "type": "OUT",
+      "unit": "คู่",
+      "quantity": 75,
+      "productId": "PROD-039",
+      "dailyUsage": "",
+      "productName": "เกียร์ปรับสายรุ้ง"
+    },
+    {
+      "id": "OUT-0966",
+      "date": "2026-12-01",
+      "type": "OUT",
+      "unit": "ปี๊บ",
+      "quantity": 2,
+      "productId": "PROD-069",
+      "dailyUsage": "",
+      "productName": "กาวพ่น (Toda)"
+    },
+    {
+      "id": "OUT-0965",
+      "date": "2026-11-30",
+      "type": "OUT",
+      "unit": "แผ่น",
+      "quantity": 60,
+      "productId": "PROD-012",
+      "dailyUsage": "",
+      "productName": "ไม้ยาว 180 M"
+    },
+    {
+      "id": "OUT-0964",
+      "date": "2026-11-30",
+      "type": "OUT",
+      "unit": "แผ่น",
+      "quantity": 120,
+      "productId": "PROD-011",
+      "dailyUsage": "",
+      "productName": "ไม้ยาว 150 M"
+    },
+    {
+      "id": "OUT-0963",
+      "date": "2026-11-30",
+      "type": "OUT",
+      "unit": "แผ่น",
+      "quantity": 10,
+      "productId": "PROD-009",
+      "dailyUsage": "",
+      "productName": "ไม้อัดใหญ่"
+    },
+    {
+      "id": "OUT-0962",
+      "date": "2026-11-30",
+      "type": "OUT",
+      "unit": "แผ่น",
+      "quantity": 300,
+      "productId": "PROD-005",
+      "dailyUsage": "",
+      "productName": "ไม้หน้า 3,4"
+    },
+    {
+      "id": "OUT-0961",
+      "date": "2026-11-30",
+      "type": "OUT",
+      "unit": "แผ่น",
+      "quantity": 20,
+      "productId": "PROD-006",
+      "dailyUsage": "",
+      "productName": "ไม้อัด 50.- (สมไกร)"
+    },
+    {
       "id": "OUT-0958",
       "date": "2026-11-30",
       "type": "OUT",
@@ -7270,6 +7620,16 @@ window.INITIAL_INVENTORY_DATA = {
       "productId": "PROD-069",
       "dailyUsage": "",
       "productName": "กาวพ่น (Toda)"
+    },
+    {
+      "id": "OUT-0959",
+      "date": "2026-11-27",
+      "type": "OUT",
+      "unit": "ใบ",
+      "quantity": 1,
+      "productId": "PROD-113",
+      "dailyUsage": "",
+      "productName": "ใบเลื่อยสายพาน 6T (ตัดแก้ว)"
     },
     {
       "id": "OUT-0909",
@@ -17338,7 +17698,7 @@ window.INITIAL_INVENTORY_DATA = {
       "conversionNote": ""
     }
   ],
-  "updatedAt": "2026-11-30T11:07:36.314Z",
+  "updatedAt": "2026-12-01T11:02:34.340Z",
   "categories": [
     "กลุ่มไม้",
     "กลุ่มฟองน้ำ",
@@ -17367,7 +17727,8 @@ window.INITIAL_INVENTORY_DATA = {
     "OUT-0922",
     "OUT-0921",
     "IN-0636",
-    "OUT-0926"
+    "OUT-0926",
+    "OUT-0960"
   ],
   "adjustments": [
     {
@@ -17399,5 +17760,5 @@ window.INITIAL_INVENTORY_DATA = {
     }
   ],
   "schemaVersion": 5,
-  "updatedByDevice": "QC-STK-o8cky2t"
+  "updatedByDevice": "QC-STK-pytd1so"
 };
