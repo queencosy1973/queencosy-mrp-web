@@ -37,9 +37,10 @@
     // 1. Fabric Type & Code extraction
     let code = '';
     const isHolland = combined.includes('ฮอลแลนด์') || combined.includes('mj337') || combined.includes('337');
-    const isPoly = combined.includes('โพลี') || combined.includes('mj350') || combined.includes('350');
+    const isPoly = (combined.includes('โพลี') && !combined.includes('กันน้ำ') && !/359|rcpm|rspm/i.test(combined)) || combined.includes('mj350') || combined.includes('350');
     const isCorduroy = combined.includes('ลูกฟูก') || combined.includes('mj356') || combined.includes('356');
     const is736b = /736b/i.test(combined) || combined.includes('นาโน');
+    const is359 = /mj359|359-/i.test(combined) || combined.includes('กันน้ำ') || /rcpm|rspm/i.test(combined);
 
     // Check if explicit code pattern is inside s or combined (e.g. 736b-01, 736b-02, MJ350-13, 350-1, PQ002C-12, 337-31)
     const explicitPqMatch = combined.match(/pq002c-[0-9]+/i);
@@ -47,6 +48,7 @@
     const explicit350Match = combined.match(/350-[0-9]+/i);
     const explicit356Match = combined.match(/356-[0-9a-z]+/i);
     const explicit736Match = combined.match(/736b-[0-9]+/i);
+    const explicit359Match = combined.match(/359-[0-9]+/i);
 
     // 2. Color extraction
     const colorMatch = vClean.match(/แดงมะเหมี่ยว|น้ำตาลอ่อน|น้ำตาลทอง|น้ำตาลเข้ม|ฟ้าเทา|ฟ้าเข้ม|เทาอ่อน|เทาเข้ม|โรสโกลด์|ครีมทอง|มอคค่า|น้ำตาล|เขียว|แดง|น้ำเงิน|ครีม|ขาว|เทา|ดำ|ดํา|ชา/);
@@ -66,7 +68,9 @@
     }
 
     // Determine Fabric Code
-    if (explicit736Match && !/^736b-0$/i.test(explicit736Match[0])) {
+    if (explicit359Match) {
+      code = explicit359Match[0].toUpperCase();
+    } else if (explicit736Match && !/^736b-0$/i.test(explicit736Match[0])) {
       code = explicit736Match[0].toLowerCase();
     } else if (explicit356Match) {
       code = explicit356Match[0].toLowerCase();
@@ -102,6 +106,10 @@
       if (color === 'น้ำตาลทอง') code = '736b-01';
       else if (color === 'ฟ้าเทา') code = '736b-04';
       else if (color === 'เทาเข้ม' || color === 'เทา') code = '736b-02';
+    } else if (is359) {
+      if (color === 'ครีม') code = '359-01';
+      else if (color === 'น้ำตาล') code = '359-04';
+      else if (color === 'เทา') code = '359-06';
     } else {
       // Default PVC Leather (PQ002C)
       if (color === 'ดำ') code = 'PQ002C-17';

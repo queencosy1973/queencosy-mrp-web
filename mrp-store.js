@@ -394,6 +394,30 @@
       category: 'FABRIC',
       fallbackStockPrice: 53.0
     },
+    'สีครีม-MJ359-01': {
+      stockProductIds: ['PROD-133'],
+      stockUnit: 'หลา',
+      bomPerStockUnit: 1,
+      supplierName: 'MJ- วัตถุดิบ',
+      category: 'FABRIC',
+      fallbackStockPrice: 70.0
+    },
+    'สีน้ำตาล-MJ359-04': {
+      stockProductIds: ['PROD-134'],
+      stockUnit: 'หลา',
+      bomPerStockUnit: 1,
+      supplierName: 'MJ- วัตถุดิบ',
+      category: 'FABRIC',
+      fallbackStockPrice: 70.0
+    },
+    'สีเทา-MJ359-06': {
+      stockProductIds: ['PROD-135'],
+      stockUnit: 'หลา',
+      bomPerStockUnit: 1,
+      supplierName: 'MJ- วัตถุดิบ',
+      category: 'FABRIC',
+      fallbackStockPrice: 70.0
+    },
 
     // --- 4. กลุ่มบรรจุภัณฑ์ (PACKAGING) ---
     'กระดาษลูกฟูกแผ่น (แผ่น)': {
