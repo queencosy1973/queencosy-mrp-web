@@ -10,6 +10,91 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const vm = require('vm');
+const dns = require('dns');
+const http = require('http');
+const https = require('https');
+
+if (typeof dns.setDefaultResultOrder === 'function') {
+  dns.setDefaultResultOrder('ipv4first');
+}
+
+function requestOnceIpv4(urlStr, options = {}, timeoutMs = 20000, redirectCount = 0) {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(urlStr);
+    const lib = parsed.protocol === 'http:' ? http : https;
+    const method = (options.method || 'GET').toUpperCase();
+    const headers = Object.assign({}, options.headers || {});
+    let bodyBuf = null;
+    if (options.body !== undefined && options.body !== null) {
+      bodyBuf = Buffer.isBuffer(options.body) ? options.body : Buffer.from(String(options.body), 'utf8');
+      if (!headers['Content-Length'] && !headers['content-length']) {
+        headers['Content-Length'] = bodyBuf.length;
+      }
+    }
+
+    const req = lib.request({
+      protocol: parsed.protocol,
+      hostname: parsed.hostname,
+      port: parsed.port || (parsed.protocol === 'http:' ? 80 : 443),
+      path: parsed.pathname + parsed.search,
+      method,
+      headers,
+      family: 4,
+      timeout: timeoutMs
+    }, (res) => {
+      const status = res.statusCode || 0;
+      if ([301, 302, 303, 307, 308].includes(status) && res.headers.location && redirectCount < 6) {
+        res.resume();
+        const nextUrl = new URL(res.headers.location, urlStr).toString();
+        const nextOpts = (status === 303 || (status === 302 && method === 'POST'))
+          ? { method: 'GET', headers: options.headers }
+          : options;
+        requestOnceIpv4(nextUrl, nextOpts, timeoutMs, redirectCount + 1).then(resolve, reject);
+        return;
+      }
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        const textData = Buffer.concat(chunks).toString('utf8');
+        resolve({
+          ok: status >= 200 && status < 300,
+          status,
+          headers: res.headers,
+          text: async () => textData,
+          json: async () => (textData ? JSON.parse(textData) : null)
+        });
+      });
+    });
+
+    req.on('timeout', () => {
+      req.destroy(new Error(`Request timeout (${timeoutMs}ms): ${parsed.hostname}`));
+    });
+    req.on('error', reject);
+    if (bodyBuf) req.write(bodyBuf);
+    req.end();
+  });
+}
+
+async function fetchWithRetry(urlStr, options = {}, { retries = 3, timeoutMs = 20000 } = {}) {
+  let lastErr;
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const resp = await requestOnceIpv4(urlStr, options, timeoutMs);
+      if (resp.status >= 500 && attempt < retries) {
+        throw new Error(`HTTP ${resp.status}`);
+      }
+      return resp;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < retries) {
+        const delayMs = attempt * 750;
+        console.warn(` ⚠️ Retry ${attempt}/${retries - 1} (${err.message}) in ${delayMs}ms...`);
+        await new Promise((r) => setTimeout(r, delayMs));
+      }
+    }
+  }
+  throw lastErr;
+}
 
 const SUPABASE_URL = 'https://yercmidyvfetvbbrewlf.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InllcmNtaWR5dmZldHZiYnJld2xmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg2MTA4MzUsImV4cCI6MjEwNDE4NjgzNX0.7tGbXNoogdLh6UQOJBJe9MABmY7W5J1aixPLJSXGSGk';
@@ -390,8 +475,10 @@ async function runSync() {
     return val;
   };
 
+  const skipChrome = process.argv.includes('--skip-chrome');
+
   // 1. Fetch FG inventory
-  const fgResp = await fetch(`${SUPABASE_URL}/rest/v1/production_batches?batch_id=eq.QC_FG_INVENTORY_DATA_V1&select=batch_id,items_json`, { headers });
+  const fgResp = await fetchWithRetry(`${SUPABASE_URL}/rest/v1/production_batches?batch_id=eq.QC_FG_INVENTORY_DATA_V1&select=batch_id,items_json`, { headers });
   let fgBegStock = {};
   if (fgResp.ok) {
     const fgRows = await fgResp.json();
@@ -403,7 +490,7 @@ async function runSync() {
 
   // 2. Read local 2-platform folder (`D:\Furniture project\ออเดอร์ที่ต้องผลิต 2 platfrom`)
   const localFolderData = readLocal2PlatformFolder(sandbox.window.SkuMapper);
-  const chromeLive = await tryReadChromeSellerCenter();
+  const chromeLive = skipChrome ? null : await tryReadChromeSellerCenter();
   if (chromeLive && (chromeLive.tiktokOrders !== null || chromeLive.shopeeOrders !== null)) {
     console.log(` 🌐 ดึงสดจากแท็บ Chrome Seller Center: TikTok = ${chromeLive.tiktokOrders ?? '-'} | Shopee = ${chromeLive.shopeeOrders ?? '-'}`);
   }
@@ -439,7 +526,7 @@ async function runSync() {
   const totalUnits = finalBacklog.reduce((s, x) => s + x.tiktokQty + x.shopeeQty, 0);
 
   // Push to Supabase QC_MRP_LIVE_ORDERS_V1
-  await fetch(`${SUPABASE_URL}/rest/v1/production_batches?on_conflict=batch_id`, {
+  const mrpSaveResp = await fetchWithRetry(`${SUPABASE_URL}/rest/v1/production_batches?on_conflict=batch_id`, {
     method: 'POST',
     headers: { ...headers, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify({
@@ -468,6 +555,7 @@ async function runSync() {
       notes: `TikTok: ${targetTiktok} (${localFolderData?.ttUniqueOrders || targetTiktok} orders) | Shopee: ${targetShopee} (${localFolderData?.shUniqueOrders || targetShopee} orders) | SKUs: ${finalBacklog.length}`
     })
   });
+  if (!mrpSaveResp.ok) throw new Error(`Supabase MRP save failed: HTTP ${mrpSaveResp.status}`);
 
   console.log(` ✅ ซิงค์ออเดอร์เข้าสู่ระบบ MRP สำเร็จ!`);
   console.log(`    - TikTok Shop : ${targetTiktok.toLocaleString()} ตัว (จาก ${localFolderData?.ttUniqueOrders || targetTiktok} ใบสั่งซื้อ)`);
@@ -477,7 +565,7 @@ async function runSync() {
   // Also calculate exact MRP BOM numbers and sync to QC_PNL_PIPELINE_STATE_V1
   try {
     const localStorageMock = { _data: {}, getItem(k) { return this._data[k] || null; }, setItem(k, v) { this._data[k] = String(v); } };
-    const mrpBox = { window: { localStorage: localStorageMock }, localStorage: localStorageMock, fetch, console, setTimeout, clearTimeout };
+    const mrpBox = { window: { localStorage: localStorageMock }, localStorage: localStorageMock, fetch: fetchWithRetry, console, setTimeout, clearTimeout };
     mrpBox.window.window = mrpBox.window;
     vm.createContext(mrpBox);
     vm.runInContext(fs.readFileSync(path.join(__dirname, 'seed.js'), 'utf8'), mrpBox);
@@ -496,7 +584,7 @@ async function runSync() {
     const realShGross = fileShGross;
     const realMasterNet = Math.round(realTtGross * (1 - 0.2684) + realShGross * (1 - 0.2336));
 
-    const pResp2 = await fetch(`${SUPABASE_URL}/rest/v1/production_batches?batch_id=eq.QC_PNL_PIPELINE_STATE_V1&select=items_json`, { headers });
+    const pResp2 = await fetchWithRetry(`${SUPABASE_URL}/rest/v1/production_batches?batch_id=eq.QC_PNL_PIPELINE_STATE_V1&select=items_json`, { headers });
     const pRows2 = await pResp2.json();
     const existingPipe = parseJsonField(pRows2[0]?.items_json);
     existingPipe.tiktokBacklogOrders = targetTiktok;
@@ -519,7 +607,7 @@ async function runSync() {
     }
     existingPipe.updatedAt = new Date().toISOString();
 
-    await fetch(`${SUPABASE_URL}/rest/v1/production_batches?on_conflict=batch_id`, {
+    const pnlSaveResp = await fetchWithRetry(`${SUPABASE_URL}/rest/v1/production_batches?on_conflict=batch_id`, {
       method: 'POST',
       headers: { ...headers, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify({
@@ -535,6 +623,7 @@ async function runSync() {
         notes: `TikTok: ${targetTiktok} (${localFolderData?.ttUniqueOrders || targetTiktok} orders) | Shopee: ${targetShopee} (${localFolderData?.shUniqueOrders || targetShopee} orders) | NetPO: ${Math.round(s.totalNetPurchaseBudget || 0)}`
       })
     });
+    if (!pnlSaveResp.ok) throw new Error(`Supabase P&L BOM save failed: HTTP ${pnlSaveResp.status}`);
     console.log(` 🔄 ซิงค์ตัวเลข BOM เข้าสู่ระบบ P&L สำเร็จ: ต้องผลิตจริง ${s.totalNetProduce} ตัว (หัก FG -${s.totalFgUsed} ตัว) | ตาม BOM ฿${Math.round(s.totalGrossBomCost).toLocaleString()} | หักสต็อก -฿${Math.round(s.totalStockDeductedValue).toLocaleString()} | ต้องซื้อเพิ่ม ฿${Math.round(s.totalNetPurchaseBudget).toLocaleString()}`);
   } catch (mrpErr) {
     console.warn(' ⚠️ MRP-to-P&L sync warning:', mrpErr.message);
