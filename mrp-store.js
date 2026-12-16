@@ -451,6 +451,24 @@
       supplierName: 'ไทยสตาร์ (ถุงแพ็ค/ซีลยืด)',
       category: 'PACKAGING',
       fallbackStockPrice: 210.83
+    },
+
+    // --- 5. กลุ่มฮาร์ดแวร์หลักใน Master BOM (HARDWARE — Synced with Masterต้นทุนสินค้านับใหม่) ---
+    'เกียร์ปรับสายรุ้ง (คู่)': {
+      stockProductIds: ['PROD-039'],
+      stockUnit: 'คู่',
+      bomPerStockUnit: 1,
+      supplierName: 'MJ- วัตถุดิบ',
+      category: 'HARDWARE',
+      fallbackStockPrice: 90.0
+    },
+    'แก้วพลาสติกวางแก้ว (ใบ)': {
+      stockProductIds: ['PROD-031'],
+      stockUnit: 'ใบ',
+      bomPerStockUnit: 1,
+      supplierName: 'MJ- วัตถุดิบ',
+      category: 'HARDWARE',
+      fallbackStockPrice: 9.5
     }
   };
 
@@ -461,10 +479,10 @@
   // we include standard auxiliary BOM usage rules per sofa so the MRP checks ALL 6 categories!
   const AUXILIARY_HARDWARE_BOM = [
     {
-      name: 'ขาพลาสติก 2" (ขารองโซฟา)',
+      name: 'ขาพลาสติก 1"-2" (ขารองโซฟา)',
       unit: 'ตัว',
       category: 'HARDWARE',
-      stockProductIds: ['PROD-033', 'PROD-034'],
+      stockProductIds: ['PROD-033', 'PROD-034', 'PROD-130'],
       stockUnit: 'ตัว',
       bomPerStockUnit: 1,
       supplierName: 'MJ- วัตถุดิบ',
@@ -475,23 +493,6 @@
         if (s.includes('สตูล') || s.includes('-cu') || s.includes('-cl')) return qty * 4;
         if (s.includes('ตัวแอล') || s.includes('-mn')) return qty * 8;
         return qty * 6; // โซฟา 2-3 ที่นั่ง / โซฟาเบด ใช้เฉลี่ย 6 ขา/ตัว
-      }
-    },
-    {
-      name: 'เกียร์ปรับสายรุ้ง (เฉพาะรุ่นปรับนอน rc/rs)',
-      unit: 'คู่',
-      category: 'HARDWARE',
-      stockProductIds: ['PROD-039'],
-      stockUnit: 'คู่',
-      bomPerStockUnit: 1,
-      supplierName: 'MJ- วัตถุดิบ',
-      fallbackStockPrice: 90.0,
-      calcUsage: (sku, qty) => {
-        const s = sku.toLowerCase();
-        if (s.includes('ปรับนอน') || s.includes('-rc') || s.includes('หัวกระดก') || s.includes('-rs')) {
-          return qty * 1; // 1 คู่ต่อตัว
-        }
-        return 0;
       }
     },
     {
@@ -555,16 +556,54 @@
       }
     },
     {
-      name: 'ลูกแม็กยิงโครงและหุ้มผ้า (F40 / 1008J)',
-      unit: 'กล่อง',
+      name: 'แม็ก 438K / F438 (เบดปรับนอน 460 / หัวกระดก 450 ตัว)',
+      unit: 'ตัว',
       category: 'HARDWARE',
-      stockProductIds: ['PROD-042', 'PROD-044', 'PROD-067', 'PROD-126'],
+      stockProductIds: ['PROD-126', 'PROD-041'],
       stockUnit: 'กล่อง',
-      bomPerStockUnit: 1,
+      bomPerStockUnit: 5000, // 1 กล่อง = 5,000 ตัว (149 บาท/กล่อง)
       supplierName: 'กิตติศักดิ์ (ลูกแม็ก) / ไพวัล (ด้าย)',
-      fallbackStockPrice: 45.0,
+      fallbackStockPrice: 149.0,
       calcUsage: (sku, qty) => {
-        return +(qty * 0.12).toFixed(2); // 1 กล่องยิงได้ ~8.3 ตัว
+        const s = sku.toLowerCase();
+        if (s.includes('หัวกระดก') || s.includes('-rs')) return qty * 450;
+        if (s.includes('ปรับนอน') || s.includes('-rc')) return qty * 460;
+        return 0;
+      }
+    },
+    {
+      name: 'แม็ก 1008J (หัวกระดก 1,885 / ปรับนอน 1,150 / วางแก้ว 425 ตัว)',
+      unit: 'ตัว',
+      category: 'HARDWARE',
+      stockProductIds: ['PROD-044'],
+      stockUnit: 'กล่อง',
+      bomPerStockUnit: 5000, // 1 กล่อง = 5,000 ตัว (26.66 บาท/กล่อง)
+      supplierName: 'กิตติศักดิ์ (ลูกแม็ก) / ไพวัล (ด้าย)',
+      fallbackStockPrice: 26.66,
+      calcUsage: (sku, qty) => {
+        const s = sku.toLowerCase();
+        if (s.includes('หมอน') || s.includes('-pl')) return 0;
+        if (s.includes('หัวกระดก') || s.includes('-rs')) return qty * 1885;
+        if (s.includes('ปรับนอน') || s.includes('-rc')) return qty * 1150;
+        if (s.includes('วางแก้ว') || s.includes('-lu') || s.includes('-ln')) return qty * 425;
+        if (s.includes('สตูล') || s.includes('-cu') || s.includes('-cl')) return qty * 400;
+        return qty * 800; // โซฟาโครงไม้/ตัวแอลทั่วไป
+      }
+    },
+    {
+      name: 'แม็ก F40 (โครงไม้/รุ่นวางแก้ว 360 ตัว)',
+      unit: 'ตัว',
+      category: 'HARDWARE',
+      stockProductIds: ['PROD-131', 'PROD-042'],
+      stockUnit: 'กล่อง',
+      bomPerStockUnit: 5000, // 1 กล่อง = 5,000 ตัว (~67-68.33 บาท/กล่อง)
+      supplierName: 'กิตติศักดิ์ (ลูกแม็ก) / ไพวัล (ด้าย)',
+      fallbackStockPrice: 67.0,
+      calcUsage: (sku, qty) => {
+        const s = sku.toLowerCase();
+        if (s.includes('หมอน') || s.includes('-pl') || s.includes('ปรับนอน') || s.includes('หัวกระดก') || s.includes('-rc') || s.includes('-rs')) return 0;
+        if (s.includes('สตูล') || s.includes('-cu') || s.includes('-cl')) return qty * 150;
+        return qty * 360; // โซฟาวางแก้ว / โครงไม้ทั่วไป (F40 = 360 ตัว)
       }
     }
   ];
