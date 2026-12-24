@@ -132,76 +132,12 @@ function parseCsvToRows(csvText) {
 }
 
 function readXlsxFile(filePath) {
-  const buf = fs.readFileSync(filePath);
-  const entries = {};
-  let eocdOffset = -1;
-  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
-    if (buf.readUInt32LE(i) === 0x06054b50) { eocdOffset = i; break; }
-  }
-  if (eocdOffset === -1) throw new Error('Invalid ZIP/XLSX file');
-
-  const cdEntries = buf.readUInt16LE(eocdOffset + 10);
-  let cdOffset = buf.readUInt32LE(eocdOffset + 16);
-  for (let e = 0; e < cdEntries; e++) {
-    if (buf.readUInt32LE(cdOffset) !== 0x02014b50) break;
-    const method = buf.readUInt16LE(cdOffset + 10);
-    const compSize = buf.readUInt32LE(cdOffset + 20);
-    const nameLen = buf.readUInt16LE(cdOffset + 28);
-    const extraLen = buf.readUInt16LE(cdOffset + 30);
-    const commentLen = buf.readUInt16LE(cdOffset + 32);
-    const localHdrOffset = buf.readUInt32LE(cdOffset + 42);
-    const name = buf.toString('utf8', cdOffset + 46, cdOffset + 46 + nameLen);
-    const lNameLen = buf.readUInt16LE(localHdrOffset + 26);
-    const lExtraLen = buf.readUInt16LE(localHdrOffset + 28);
-    const dataStart = localHdrOffset + 30 + lNameLen + lExtraLen;
-    const compData = buf.subarray(dataStart, dataStart + compSize);
-    if (name.endsWith('.xml')) {
-      if (method === 0) entries[name] = compData.toString('utf8');
-      else if (method === 8) entries[name] = zlib.inflateRawSync(compData).toString('utf8');
-    }
-    cdOffset += 46 + nameLen + extraLen + commentLen;
-  }
-
-  const decodeXml = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
-  const sharedStrings = [];
-  if (entries['xl/sharedStrings.xml']) {
-    const siMatches = entries['xl/sharedStrings.xml'].match(/<si>[\s\S]*?<\/si>/g) || [];
-    for (const si of siMatches) {
-      const tMatches = si.match(/<t[^>]*>([\s\S]*?)<\/t>/g) || [];
-      sharedStrings.push(tMatches.map(t => decodeXml(t.replace(/<[^>]+>/g, ''))).join(''));
-    }
-  }
-  const sheetKey = Object.keys(entries).find(k => k.startsWith('xl/worksheets/sheet') && k.endsWith('.xml')) || 'xl/worksheets/sheet1.xml';
-  const sheetXml = entries[sheetKey] || '';
-  const rowMatches = sheetXml.match(/<row[\s>][\s\S]*?<\/row>/g) || [];
-  const colToIdx = (colStr) => {
-    let n = 0;
-    for (let i = 0; i < colStr.length; i++) n = n * 26 + (colStr.charCodeAt(i) - 64);
-    return n - 1;
-  };
-  const rows = [];
-  for (const rXml of rowMatches) {
-    const cellMatches = rXml.match(/<c [^>]*?(?:\/>|>[\s\S]*?<\/c>)/g) || [];
-    const rowArr = [];
-    for (const cXml of cellMatches) {
-      const refM = cXml.match(/r="([A-Z]+)\d+"/);
-      const typeM = cXml.match(/t="([^"]+)"/);
-      const colIdx = refM ? colToIdx(refM[1]) : rowArr.length;
-      const cType = typeM ? typeM[1] : '';
-      let val = '';
-      if (cType === 'inlineStr') {
-        const tM = cXml.match(/<t[^>]*>([\s\S]*?)<\/t>/);
-        val = tM ? decodeXml(tM[1]) : '';
-      } else {
-        const vM = cXml.match(/<v>([\s\S]*?)<\/v>/);
-        const rawV = vM ? decodeXml(vM[1]) : '';
-        val = (cType === 's') ? (sharedStrings[parseInt(rawV, 10)] ?? rawV) : rawV;
-      }
-      rowArr[colIdx] = val;
-    }
-    rows.push(rowArr);
-  }
-  return rows;
+  const XLSX = require(path.join(__dirname, 'xlsx.full.min.js'));
+  const wb = XLSX.read(fs.readFileSync(filePath), { type: 'buffer' });
+  const sheetName = wb.SheetNames[0];
+  if (!sheetName) return [];
+  const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '', raw: false });
+  return rawRows.map(r => (Array.isArray(r) ? r.map(c => (c === undefined || c === null ? '' : String(c).trim())) : []));
 }
 
 function readLocal2PlatformFolder(skuMapper) {
@@ -237,7 +173,10 @@ function readLocal2PlatformFolder(skuMapper) {
       ? readXlsxFile(ttFileObj.full)
       : parseCsvToRows(fs.readFileSync(ttFileObj.full, 'utf8'));
     let dataRows = ttRows.slice(1);
-    if (dataRows[0] && dataRows[0].some(c => String(c).toLowerCase().includes('unique identifier') || String(c).includes('รหัสคำสั่งซื้อ'))) {
+    if (dataRows[0] && dataRows[0].some(c => {
+      const s = String(c).toLowerCase();
+      return s.includes('unique identifier') || s.includes('unique order id') || s.includes('รหัสคำสั่งซื้อ');
+    })) {
       dataRows = dataRows.slice(1);
     }
     for (const r of dataRows) {
